@@ -1,0 +1,199 @@
+[
+  {
+    "path": "?security_check=1792333329",
+    "status": 200,
+    "login": true,
+    "setup": false,
+    "listing": false,
+    "headers": {
+      "Content-Security-Policy": [
+        "upgrade-insecure-requests"
+      ],
+      "X-Frame-Options": [
+        "SAMEORIGIN"
+      ],
+      "X-Content-Type-Options": [
+        "nosniff"
+      ],
+      "Cache-Control": [
+        "no-store, private"
+      ],
+      "Strict-Transport-Security": [
+        "max-age=15552000; includeSubDomains; preload"
+      ],
+      "Referrer-Policy": [
+        "strict-origin-when-cross-origin"
+      ],
+      "CF-Cache-Status": [
+        "DYNAMIC"
+      ]
+    },
+    "cookies": [
+      {
+        "name": "preventivi_session",
+        "secure": true,
+        "httponly": true,
+        "samesite": true,
+        "path": true
+      }
+    ]
+  },
+  {
+    "path": "index.php?page=clients",
+    "status": 200,
+    "login": true,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": "index.php?page=quotes",
+    "status": 200,
+    "login": true,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": "index.php?page=projects",
+    "status": 200,
+    "login": true,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": "index.php?page=settings",
+    "status": 200,
+    "login": true,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": "index.php?page=quote-items",
+    "status": 200,
+    "login": true,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": "index.php?page=logo",
+    "status": 200,
+    "login": true,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": "index.php?page=quote&id=1",
+    "status": 200,
+    "login": true,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": "config/local.php",
+    "status": 404,
+    "login": false,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": "config/example.php",
+    "status": 404,
+    "login": false,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": "app/auth.php",
+    "status": 404,
+    "login": false,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": "app/bootstrap.php",
+    "status": 404,
+    "login": false,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": "app/actions.php",
+    "status": 404,
+    "login": false,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": "storage/",
+    "status": 404,
+    "login": false,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": "storage/logos/",
+    "status": 404,
+    "login": false,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": "database/schema.sql",
+    "status": 404,
+    "login": false,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": ".vscode/ftp-sync.json",
+    "status": 404,
+    "login": false,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": ".git/config",
+    "status": 404,
+    "login": false,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": ".env",
+    "status": 404,
+    "login": false,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": "index.php.bak",
+    "status": 404,
+    "login": false,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": "assets/app.js",
+    "status": 200,
+    "login": false,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": "assets/app.css",
+    "status": 200,
+    "login": false,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "path": "assets/favicon.webp",
+    "status": 200,
+    "login": false,
+    "setup": false,
+    "listing": false
+  },
+  {
+    "http_redirect_final": "https://app.example.com/preventivi/",
+    "status": 200
+  }
+]

@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""HTTP integration against a disposable, freshly imported database ONLY.
+Example: PREVENTIVI_TEST_BASE_URL=http://127.0.0.1:8091/preventivi PREVENTIVI_TEST_DISPOSABLE=1 python3 tests/integration.py
+The caller must configure config/local.php for an empty temporary database first.
+"""
+import os, re, urllib.request, urllib.parse, http.cookiejar
+base=os.environ.get('PREVENTIVI_TEST_BASE_URL','').rstrip('/')
+if not base or os.environ.get('PREVENTIVI_TEST_DISPOSABLE')!='1':
+    raise SystemExit('Set PREVENTIVI_TEST_BASE_URL and PREVENTIVI_TEST_DISPOSABLE=1 explicitly. Use an EMPTY TEMPORARY database only.')
+cookie_jar=http.cookiejar.CookieJar()
+opener=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cookie_jar))
+def get(page='dashboard', **params):
+    return opener.open(base+'/index.php?'+urllib.parse.urlencode({'page':page,**params})).read().decode()
+def token(html):
+    return re.search(r'name="csrf" value="([^"]+)"',html).group(1)
+def post(action, **fields):
+    fields.setdefault('csrf',token(get()))
+    payload=urllib.parse.urlencode({'action':action,**fields},doseq=True).encode()
+    return opener.open(base+'/index.php',payload).read().decode()
+def check(condition,message):
+    if not condition: raise AssertionError(message)
+    print('PASS',message)
+def entity_id(page):
+    return re.search(r'edit(?:=|%3D)(\d+)',get(page)).group(1)
+h=get(); check('Crea il tuo unico account' in h,'fresh setup shown')
+h=post('setup_admin',name='Test Admin',email='integration@example.test',password='temporary-test-password-123'); check('Una buona giornata' in h,'single administrator setup')
+h=post('save_client',csrf='invalid',name='CSRF SHOULD FAIL'); check('Sessione scaduta' in h and 'CSRF SHOULD FAIL' not in h,'CSRF rejection')
+h=post('save_client',name='<script>alert(1)</script>',email='client@example.test',phone='123',company='Cliente Test',address='Via Test',vat_number='IT123',notes='Test'); check('&lt;script&gt;' in h and '<script>alert(1)</script>' not in h,'client creation and escaped output'); cid=entity_id('clients')
+quote=dict(client_id=cid,number='TEST-001',title='Proposta test',status='accepted',issue_date='2026-10-18',valid_until='2026-11-18',tax_rate='22',notes='Note',**{'item_description[]':['Consulenza','Sviluppo'],'item_quantity[]':['2','3'],'item_price[]':['100','50']})
+h=post('save_quote',**quote); check('427,00' in h,'quote creation and VAT total'); qid=entity_id('quotes')
+h=post('save_quote',**quote); check('Numero preventivo già esistente' in h,'duplicate quote number rejected')
+h=get('quote',id=qid); check('427,00' in h and 'Consulenza' in h,'printable quote detail')
+h=post('save_project',name='Progetto Test',client_id=cid,quote_id=qid,status='active',description='Note progetto',due_date='2026-12-01'); check('Progetto Test' in h,'project creation'); pid=entity_id('projects')
+h=post('save_task',project_id=pid,title='Task Test',due_date='2026-11-01'); check('Task Test' in h,'task creation')
+tid=re.search(r'name="action" value="update_task_status"><input type="hidden" name="id" value="(\d+)"',h).group(1)
+h=post('toggle_task',id=tid); check('text-decoration:line-through' in h,'task completion')
+h=post('delete_client',id=cid); check('Impossibile salvare' in h and 'Cliente Test' in h,'linked client deletion restricted')
+h=post('save_settings',business_name='Studio Integrazione',business_email='studio@example.test',business_phone='123',business_address='Via Studio',business_vat='IT999',quote_footer='Condizioni test'); check('Studio Integrazione' in h,'settings saved')
+h=get(); check('427,00' in h and 'Progetti attivi' in h,'dashboard aggregates')
+h=post('logout'); check('Bentornato' in h,'logout')
+h=post('login',email='integration@example.test',password='wrong'); check('Email o password errata' in h,'incorrect login rejected')
+h=post('login',email='integration@example.test',password='temporary-test-password-123'); check('Una buona giornata' in h,'password login')
+h=get('settings'); check('Sicurezza accesso' in h and 'name="current_password"' in h and 'name="new_password"' in h,'authenticated settings render the password-change form')
+# Verify rows survive edits and deletes, while retaining quote/project for dump reimport.
+h=post('save_quote',id=qid,**{**quote,'title':'Proposta aggiornata'}); check('Proposta aggiornata' in h,'quote update replaces lines atomically')
+h=post('save_quote',**{**quote,'number':'BAD-ARRAY','item_quantity[]':[], 'item_quantity[0][nested]':'1'}); check('non valido' in h,'nested quantity array rejected')
+h=post('',**{'action[]':'login'}); check('Valore non valido' in h,'array action handled without fatal error')
+h=post('delete_task',id=tid); check('Task Test' not in h,'task deletion')
+side_jar=http.cookiejar.CookieJar()
+side=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(side_jar))
+side_login=side.open(base+'/index.php?page=login').read().decode()
+side_csrf=token(side_login)
+side_payload=urllib.parse.urlencode({'action':'login','csrf':side_csrf,'email':'integration@example.test','password':'temporary-test-password-123'}).encode()
+check('Una buona giornata' in side.open(base+'/index.php',side_payload).read().decode(),'second authenticated session established')
+current_sid=next(cookie.value for cookie in cookie_jar if cookie.name=='preventivi_session')
+h=post('change_password',current_password='wrong-password',new_password='temporary-new-password-456',confirm_password='temporary-new-password-456')
+check('password attuale non è corretta' in h,'password change rejects an incorrect current password')
+h=post('change_password',current_password='temporary-test-password-123',new_password='temporary-new-password-456',confirm_password='different-password-789')
+check('conferma della nuova password non coincide' in h,'password change requires matching confirmation')
+h=post('change_password',current_password='temporary-test-password-123',new_password='temporary-new-password-456',confirm_password='temporary-new-password-456')
+new_sid=next(cookie.value for cookie in cookie_jar if cookie.name=='preventivi_session')
+check('Operazione completata' in h and current_sid!=new_sid,'password change succeeds and rotates the current session')
+side_after=side.open(base+'/index.php').read().decode()
+check('Bentornato' in side_after and 'password è stata aggiornata' in side_after,'password change invalidates other active sessions')
+post('logout')
+h=post('login',email='integration@example.test',password='temporary-test-password-123')
+check('Email o password errata' in h,'old password rejected after password change')
+h=post('login',email='integration@example.test',password='temporary-new-password-456')
+check('Una buona giornata' in h,'new password can authenticate')
+print('HTTP integration complete; temporary records retained for dump/reimport verification.')

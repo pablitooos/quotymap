@@ -1,0 +1,9 @@
+Options -Indexes
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^(?:app|config|database|tests|docs|scripts|releases|storage)(?:/|$) - [F,L,NC]
+RewriteRule (^|/)\. - [F,L]
+RewriteRule \.(?:md|sql|log|ini|env|sh|bak|py|json|zip|gz|dump)$ - [F,L,NC]
+RewriteRule (?:~|\.(?:orig|save|tmp|sw[op]))$ - [F,L,NC]
+</IfModule>

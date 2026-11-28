@@ -1,0 +1,69 @@
+-- Importare in un database MariaDB già creato, con codifica utf8mb4.
+CREATE TABLE IF NOT EXISTS users (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(150) NOT NULL,
+ email VARCHAR(190) NOT NULL UNIQUE,
+ password_hash VARCHAR(255) NOT NULL,
+ singleton TINYINT UNSIGNED NOT NULL DEFAULT 1 UNIQUE,
+ CONSTRAINT users_single_admin CHECK (singleton = 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS clients (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, name VARCHAR(190) NOT NULL,
+ email VARCHAR(190) NOT NULL DEFAULT '', phone VARCHAR(80) NOT NULL DEFAULT '', company VARCHAR(190) NOT NULL DEFAULT '',
+ address TEXT NOT NULL, vat_number VARCHAR(80) NOT NULL DEFAULT '', notes TEXT NOT NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS quotes (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, client_id INT UNSIGNED NOT NULL,
+ number VARCHAR(50) NOT NULL UNIQUE, title VARCHAR(190) NOT NULL,
+ status ENUM('draft','sent','accepted','rejected') NOT NULL DEFAULT 'draft',
+ issue_date DATE NOT NULL, valid_until DATE NULL, notes TEXT NOT NULL,
+ tax_rate DECIMAL(5,2) NOT NULL DEFAULT 22.00, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS quote_items (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, quote_id INT UNSIGNED NOT NULL,
+ description TEXT NOT NULL, quantity DECIMAL(12,3) NOT NULL, unit_price DECIMAL(12,2) NOT NULL,
+ FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS projects (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, client_id INT UNSIGNED NULL, quote_id INT UNSIGNED NULL,
+ name VARCHAR(190) NOT NULL, status ENUM('active','completed','paused') NOT NULL DEFAULT 'active',
+ description TEXT NOT NULL, due_date DATE NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE RESTRICT,
+ FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS tasks (
+ id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, project_id INT UNSIGNED NOT NULL,
+ title VARCHAR(500) NOT NULL, is_done TINYINT(1) NOT NULL DEFAULT 0,
+ status ENUM('todo','in_progress','completed') NOT NULL DEFAULT 'todo',
+ due_date DATE NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS settings (
+ setting_key VARCHAR(80) PRIMARY KEY, setting_value TEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- Eseguire dopo backup. Ripetibile; conserva progetti e task esistenti.
+CREATE TABLE IF NOT EXISTS project_repositories (
+ project_id INT UNSIGNED PRIMARY KEY,
+ owner VARCHAR(190) NOT NULL,
+ repo VARCHAR(190) NOT NULL,
+ branch VARCHAR(255) NOT NULL DEFAULT '',
+ roadmap_path VARCHAR(500) NOT NULL DEFAULT 'roadmap.md',
+ enabled TINYINT(1) NOT NULL DEFAULT 1,
+ last_checked_at DATETIME NULL,
+ last_synced_at DATETIME NULL,
+ last_hash CHAR(64) NULL,
+ last_error VARCHAR(500) NULL,
+ FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS roadmap_task_links (
+ task_id INT UNSIGNED PRIMARY KEY,
+ project_id INT UNSIGNED NOT NULL,
+ external_id VARCHAR(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+ is_missing TINYINT(1) NOT NULL DEFAULT 0,
+ position INT UNSIGNED NOT NULL DEFAULT 0,
+ UNIQUE KEY roadmap_project_external (project_id, external_id),
+ FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE,
+ FOREIGN KEY (project_id) REFERENCES project_repositories(project_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
