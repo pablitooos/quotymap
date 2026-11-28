@@ -48,7 +48,7 @@ class Publication(unittest.TestCase):
         for name in ['README.md', 'docs/PUBLICATION.md']:
             for target in re.findall(r'\]\(([^)]+)\)', (ROOT / name).read_text()):
                 if '://' not in target and not target.startswith('#'):
-                    self.assertTrue((ROOT / name).parent.joinpath(target).exists(), target)
+                    self.assertTrue((ROOT / name).parent.joinpath(target.split('#', 1)[0]).exists(), target)
 
     def test_snapshot(self):
         # Optional full snapshot verification, with no need to read a private denylist.

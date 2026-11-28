@@ -29,30 +29,108 @@ for size in [180, 192, 512]:
     icon(size).save(DEST / f'public-icon-{size}.png')
 icon(64).save(DEST / 'public-favicon.webp', lossless=True)
 
-# An illustrated workflow, never screenshots of the user's installation.
-frames = []
-labels = [('01', 'CLIENTI', 'Organizza i contatti'), ('02', 'PREVENTIVI', 'Prepara e stampa PDF'),
-          ('03', 'PROGETTI', 'Dai forma al lavoro'), ('04', 'TASK + GIT', 'Segui ogni progresso')]
-for frame in range(48):
-    im = Image.new('RGB', (960, 400), '#111d35')
+# A synthetic roadmap-to-dashboard illustration, not an application screenshot.
+W, H = 1200, 690
+BG, PANEL, EDGE = '#0b1120', '#121e32', '#26354f'
+INK, MUTED, MINT, BLUE, GOLD = '#f0f5ff', '#9daec9', '#6ee7c5', '#8faeff', '#f6c978'
+
+def face(size, bold=False, mono=False):
+    name = 'DejaVuSansMono' if mono else 'DejaVuSans'
+    return ImageFont.truetype(name + ('-Bold' if bold else '') + '.ttf', size)
+
+
+def rounded(d, xy, fill=PANEL, outline=EDGE, radius=18, width=1):
+    d.rounded_rectangle(xy, radius=radius, fill=fill, outline=outline, width=width)
+
+
+def text(d, xy, label, size=18, color=INK, bold=False, mono=False):
+    d.text(xy, label, font=face(size, bold, mono), fill=color)
+
+
+def pill(d, xy, label, color=MINT):
+    x, y = xy
+    width = int(d.textlength(label, font=face(13, True))) + 22
+    rounded(d, (x, y, x + width, y + 26), '#1c3040', None, 12)
+    text(d, (x + 11, y + 4), label, 13, color, True)
+
+
+def draw_frame(t):
+    im = Image.new('RGB', (W, H), BG)
     d = ImageDraw.Draw(im)
-    d.text((42, 29), 'QUOTYMAP', font=font(37), fill='#f0f6ff')
-    d.text((44, 81), 'Dal primo contatto al prossimo passo.', font=font(21), fill='#a9bbd7')
-    active = frame // 12
-    for n, (num, title, subtitle) in enumerate(labels):
-        x = 40 + n * 230
-        lift = int(4 * math.sin((frame % 12) / 12 * math.pi)) if n == active else 0
-        y = 143 - lift
-        accent = '#60dfc4' if n == active else '#3b547a'
-        d.rounded_rectangle((x, y, x + 215, y + 163), radius=18, fill='#1c2e4c', outline=accent, width=2)
-        d.text((x + 18, y + 15), num, font=font(26), fill=accent)
-        d.text((x + 18, y + 65), title, font=font(19), fill='#f0f6ff')
-        d.text((x + 18, y + 101), subtitle, font=font(13), fill='#a9bbd7')
-        for k in range(3):
-            d.rounded_rectangle((x + 18 + k * 55, y + 136, x + 63 + k * 55, y + 141), radius=2, fill=accent if k <= active else '#2c4163')
-    d.text((43, 344), 'PHP + MariaDB  /  Self-hosted  /  Interfaccia italiana', font=font(17), fill='#a9bbd7')
-    frames.append(im)
-frames[0].save(DEST / 'overview.gif', save_all=True, append_images=frames[1:], duration=100, loop=0, optimize=True)
-# Static alternative for reduced motion and viewers without animation.
-frames[0].save(DEST / 'overview.png')
+    # Subtle technical grid with a restrained accent along the top.
+    for x in range(0, W, 40):
+        d.line((x, 0, x, H), fill='#101a2b')
+    for y in range(0, H, 40):
+        d.line((0, y, W, y), fill='#101a2b')
+    d.rectangle((0, 0, W, 3), fill=MINT)
+    im.paste(icon(50), (38, 29))
+    text(d, (100, 32), 'QUOTYMAP', 24, INK, True)
+    pill(d, (954, 36), 'ROADMAP → OVERVIEW', BLUE)
+    text(d, (40, 108), 'Il codice avanza.', 44, INK, True)
+    text(d, (40, 163), 'Tu sai sempre a che punto sei.', 40, MINT, True)
+    text(d, (42, 224), 'Le roadmap degli agenti AI diventano una visione chiara dei tuoi progetti.', 21, MUTED)
+
+    # Left: the structured roadmap maintained in the coding repository.
+    rounded(d, (40, 282, 440, 587))
+    for n, c in enumerate(['#ff8491', GOLD, MINT]):
+        d.ellipse((58 + n * 19, 300, 67 + n * 19, 309), fill=c)
+    text(d, (136, 294), 'roadmap.md', 17, MUTED, mono=True)
+    d.line((41, 328, 439, 328), fill=EDGE)
+    pill(d, (59, 346), 'AGENTE AI DI CODING', BLUE)
+    text(d, (60, 390), '# Progetto demo', 20, INK, True, mono=True)
+    done = t >= 0.24
+    rows = [('[x]', 'T01', 'Accesso', MINT),
+            ('[x]' if done else '[ ]', 'T02', 'Dashboard', MINT if done else GOLD),
+            ('[ ]', 'T03', 'Ricerca', GOLD if done else MUTED),
+            ('[ ]', 'T04', 'Rilascio', MUTED)]
+    for n, (check, task, label, color) in enumerate(rows):
+        y = 430 + n * 31
+        if n == 1:
+            rounded(d, (53, y - 3, 423, y + 25), '#1a3040', None, 5)
+        text(d, (63, y), check, 17, color, mono=True)
+        text(d, (111, y), task + '  ' + label, 17, color, mono=True)
+
+    # Centre: bounded sync, then automatic import. No claim of live monitoring.
+    cx, cy = 568, 419
+    pulse = (math.sin(t * math.pi * 4) + 1) / 2
+    radius = 47 + int(pulse * 4)
+    d.ellipse((cx - radius, cy - radius, cx + radius, cy + radius), fill='#142b36', outline='#305d60', width=1)
+    d.arc((cx - 26, cy - 26, cx + 26, cy + 26), 20 + int(t * 360), 292 + int(t * 360), fill=MINT, width=4)
+    text(d, (cx - 15, cy - 15), '↻', 29, MINT)
+    for x1, x2 in [(441, 512), (623, 696)]:
+        d.line((x1, cy, x2, cy), fill='#36586b', width=2)
+        offset = ((t * 2) % 1)
+        px = int(x1 + (x2 - x1) * offset)
+        d.ellipse((px - 4, cy - 4, px + 4, cy + 4), fill=MINT)
+    text(d, (506, 490), 'SYNC GIT', 18, INK, True)
+    text(d, (487, 520), 'Un clic per importare', 14, MUTED)
+    text(d, (495, 543), 'il riepilogo si aggiorna', 13, MINT)
+
+    # Right: a clear overview of progress and next actions.
+    rounded(d, (697, 282, 1160, 587))
+    text(d, (719, 300), 'I tuoi progetti, a colpo d’occhio', 19, INK, True)
+    d.line((698, 339, 1159, 339), fill=EDGE)
+    synced = t >= 0.55
+    pill(d, (719, 357), 'SINCRONIZZATO' if synced else 'IN ATTESA DEL SYNC', MINT if synced else GOLD)
+    text(d, (721, 405), 'Progetto demo', 23, INK, True)
+    percent = 50 if synced else 25
+    text(d, (1044, 402), str(percent) + '%', 25, MINT, True)
+    rounded(d, (721, 449, 1137, 459), '#243249', None, 5)
+    progress = 0.25 + 0.25 * max(0, min(1, (t - 0.48) / 0.12))
+    rounded(d, (721, 449, 721 + int(416 * progress), 459), MINT, None, 5)
+    text(d, (721, 476), ('2' if synced else '1') + ' completati   /   4 task', 17, MUTED)
+    text(d, (721, 519), 'PROSSIMO PASSO', 12, BLUE, True)
+    text(d, (721, 542), 'T03  Ricerca' if synced else 'T02  Dashboard', 19, INK, True)
+    d.line((40, 617, 1160, 617), fill=EDGE)
+    text(d, (41, 639), 'SUL TUO SERVER', 13, MINT, True)
+    text(d, (253, 638), 'Roadmap + task + clienti + preventivi', 16, MUTED)
+    text(d, (933, 640), 'DATI DIMOSTRATIVI', 12, MUTED)
+    return im
+
+
+frames = [draw_frame(n / 79) for n in range(80)]
+# Hold on the completed import before restarting the demonstration.
+frames[0].save(DEST / 'overview.gif', save_all=True, append_images=frames[1:],
+               duration=[90] * 79 + [1800], loop=0, optimize=True)
+draw_frame(0.82).save(DEST / 'overview.png')
 print('Media pubblici sintetici generati, senza dati o immagini personali.')

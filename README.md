@@ -2,11 +2,29 @@
 
 # Quotymap
 
-Un unico spazio per clienti, preventivi, progetti e task. Gestionale personale in italiano, da installare sul proprio server, con un solo amministratore.
+**Le roadmap dei tuoi agenti AI, in una sola vista.**
 
-![Percorso illustrato e animato: clienti, preventivi, progetti, task e Git](docs/media/overview.gif)
+Quotymap trasforma le `roadmap.md` mantenute dagli agenti AI di coding in un riepilogo dei tuoi progetti: **cosa è completato, cosa è in corso e qual è il prossimo passo**. Collega i repository Gitea, sincronizza e ritrova task, stati e avanzamento senza aprire ogni repository.
 
-L’illustrazione usa soltanto contenuti sintetici. [Apri la versione statica](docs/media/overview.png).
+![Illustrazione animata: la roadmap aggiornata da un agente di coding passa attraverso la sincronizzazione Git e diventa un riepilogo di task e avanzamento in Quotymap](docs/media/overview.gif)
+
+<p align="center"><strong>Roadmap nel repository → Sincronizzazione Git → Progetti sotto controllo</strong><br><sub>Self-hosted · Interfaccia italiana · PHP + MariaDB · PWA</sub></p>
+
+[Installazione](#installazione-da-zero) · [Come funziona con gli agenti AI](#dalla-roadmap-al-riepilogo) · [Utilizzo](#utilizzo-quotidiano) · [Illustrazione statica](docs/media/overview.png)
+
+## Dalla roadmap al riepilogo
+
+1. **L’agente aggiorna la roadmap.** Nel tuo flusso di coding, chiedi all’agente di mantenere task brevi, ID stabili e stati nel blocco Markdown previsto. Da Progetti puoi copiare il prompt già pronto per preparare la roadmap.
+2. **Tu sincronizzi i repository.** Dopo commit e push su Gitea, premi **Sincronizza Git** sul progetto oppure **Sincronizza tutti i Git** per aggiornare tutti i collegamenti attivi. Il cron è facoltativo.
+3. **Quotymap costruisce il riepilogo automaticamente.** Importa ID, titolo e stato; aggiorna conteggi, avanzamento e prossimi passi. Le rinomine conservano l’identità del task; i task non più presenti restano conservati fuori dai conteggi.
+
+**L’agente scrive la roadmap; Quotymap ti aiuta a seguirla.** L’importazione è deterministica e non richiede API AI o abbonamenti a modelli. Legge il blocco strutturato della roadmap, senza interpretare liberamente l’intero documento. Funziona con gli agenti che mantengono il [formato supportato](docs/GITEA-SYNC.md#formato-roadmap); il nome e il percorso del file sono configurabili. Il riepilogo si aggiorna alla sincronizzazione, senza monitoraggio continuo obbligatorio.
+
+L’animazione è un’illustrazione del flusso con dati inventati; è disponibile anche la [versione statica](docs/media/overview.png).
+
+## Anche il lavoro quotidiano, nello stesso spazio
+
+Oltre alle roadmap, Quotymap raccoglie clienti, preventivi e progetti personali. Un solo amministratore, sul tuo server.
 
 | Clienti | Preventivi | Progetti | Task e roadmap |
 | --- | --- | --- | --- |
