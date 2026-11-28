@@ -108,7 +108,7 @@ un vecchio form.
 Per aggiornare una versione priva del pulsante trasferire con il proprio flusso
 approvato **solo** `app/roadmaps.php`, `app/actions.php` e `app/views/projects.php`.
 Non sostituire la configurazione privata e non importare schema o migrazioni.
-[Verifiche e limiti](TASK-ASSENTI-REPORT.md).
+Verifica la sincronizzazione su un database di sviluppo e un repository dimostrativo prima di usarla con dati reali.
 
 ## CLI e cron facoltativi
 

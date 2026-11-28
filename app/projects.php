@@ -11,7 +11,7 @@ function project_schema_ready(): bool {
     return $ready;
 }
 function require_project_schema(): void {
-    if (!project_schema_ready()) throw new InvalidArgumentException('Aggiorna il database: esegui scripts/upgrade-local-db.sh dal terminale locale.');
+    if (!project_schema_ready()) throw new InvalidArgumentException('Aggiorna il database MariaDB applicando le migrazioni mancanti in database/migrations dopo un backup. Consulta docs/DEPLOY.md.');
 }
 function task_status(array $task): string {
     return $task['status']??(!empty($task['is_done'])?'completed':'todo');

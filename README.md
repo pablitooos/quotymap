@@ -62,7 +62,7 @@ git clone https://github.com/pablitooos/quotymap.git
 cd quotymap
 ```
 
-Colloca i file nella cartella servita dal web server. Gli script locali Debian/Ubuntu sotto descritti richiedono il percorso `/var/www/html/preventivi`.
+Colloca i file nella cartella servita dal web server. Puoi scegliere liberamente la cartella del progetto e configurare il relativo base path.
 
 ### 2. Crea database e configurazione
 
@@ -74,21 +74,11 @@ cp config/example.php config/local.php
 
 Modifica `config/local.php`: inserisci host, porta, database, utente e password; imposta `app.base_path` a `/preventivi` se l’URL è `https://app.example.com/preventivi/`, oppure a `''` nella radice del sito. Lascia l’integrazione Gitea vuota se non la usi. Questo file contiene segreti e deve restare sul server, fuori da Git.
 
-**Alternativa automatica locale:** su Debian/Ubuntu, con Apache, MariaDB, PHP e gruppo `www-data` già disponibili, colloca il progetto in `/var/www/html/preventivi` ed esegui:
-
-```bash
-bash scripts/setup-local.sh
-```
-
-Lo script richiede sudo, crea un nuovo database/utente `preventivi`, genera una password casuale e la configurazione locale, importa lo schema e abilita una configurazione Apache dedicata dopo il controllo di sintassi. Si interrompe se trova una configurazione, un database/utente omonimo o la configurazione Apache dedicata. Serve solo per nuove installazioni locali: non eseguire anche il setup manuale sullo stesso database.
-
 ### 3. Configura permessi e protezioni web
 
 Consenti al processo PHP di scrivere in `storage/logos`, con proprietario e gruppo adatti al tuo server; evita permessi `0777`. Limita la lettura di `config/local.php` agli utenti di servizio necessari.
 
 Prima di usare dati reali, verifica che le richieste HTTP a `config/local.php`, `database/schema.sql`, `.git/config`, `docs/` e `storage/` restituiscano **403 o 404**. Su OpenLiteSpeed configura esplicitamente le regole equivalenti se `.htaccess` non viene applicato. Guida completa: [docs/DEPLOY.md](docs/DEPLOY.md).
-
-Per una preview con dominio locale, dopo aver configurato il database e `config/local.php`, puoi usare `sudo bash scripts/local-vhost.sh install`. Il vhost limita l’accesso alle richieste locali e apre l’app su `http://preventivi.local/`. Dettagli e rimozione in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ### 4. Crea l’amministratore
 
@@ -111,16 +101,10 @@ Su HTTPS, usa **Installa app** quando disponibile oppure il menu del browser **A
 
 Prima di aggiornare conserva un backup riservato di database, `config/local.php` e `storage/logos`. Non importare lo schema iniziale sopra dati esistenti. Applica solo le migrazioni mancanti, in ordine, seguendo [docs/DEPLOY.md](docs/DEPLOY.md). Configurazione, database e loghi sono specifici dell’installazione e vanno preservati insieme.
 
-`bash scripts/package-release.sh` prepara i file runtime per il proprio server; **include eventuali loghi personali e non è un archivio da pubblicare su GitHub**. Non esegue upload. Per una copia pubblica usa il flusso separato in [docs/PUBLICATION.md](docs/PUBLICATION.md).
+## Contribuire al progetto
 
-## Sviluppo e verifiche
+Il codice applicativo è in **PHP 8.1+**, con database **MariaDB**, CSS e JavaScript senza compilazione. Puoi modificare direttamente i sorgenti e proporre una pull request. Consulta [CONTRIBUTING.md](CONTRIBUTING.md) per configurare una copia di sviluppo, verificare le modifiche e gestire le migrazioni.
 
-```bash
-python3 tests/run-isolated.py integration.py
-python3 tests/run-isolated.py security.py
-php scripts/build-roadmap-prompt.php --check
-```
+La distribuzione pubblica contiene l’app e gli strumenti PHP utili alla manutenzione. I test Python e le automazioni dell’ambiente privato non fanno parte di questa distribuzione; Python non è richiesto per sviluppare il gestionale.
 
-Il runner richiede gli strumenti MariaDB, PHP con i moduli indicati, Python 3 e socket locali. Crea app, database e sessioni temporanei senza leggere `config/local.php`. Le suite browser richiedono anche Playwright e il relativo Chromium. Per rigenerare illustrazione e icone pubbliche: `python3 scripts/build-public-media.py` con Pillow nell’ambiente di sviluppo; non serve all’app.
-
-[Architettura](docs/ARCHITECTURE.md) · [Roadmap](roadmap.md) · [Prove e limiti](docs/TESTS.md) · [Stampa](docs/PRINTING.md) · [Pubblicazione e privacy](docs/PUBLICATION.md)
+[Architettura](docs/ARCHITECTURE.md) · [Contribuire](CONTRIBUTING.md) · [Stampa](docs/PRINTING.md)
