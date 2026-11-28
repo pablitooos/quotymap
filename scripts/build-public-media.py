@@ -128,9 +128,69 @@ def draw_frame(t):
     return im
 
 
-frames = [draw_frame(n / 79) for n in range(80)]
-# Hold on the completed import before restarting the demonstration.
-frames[0].save(DEST / 'overview.gif', save_all=True, append_images=frames[1:],
-               duration=[90] * 79 + [1800], loop=0, optimize=True)
-draw_frame(0.82).save(DEST / 'overview.png')
+def draw_quote(t):
+    im = Image.new('RGB', (W, H), BG)
+    d = ImageDraw.Draw(im)
+    for x in range(0, W, 40):
+        d.line((x, 0, x, H), fill='#101a2b')
+    for y in range(0, H, 40):
+        d.line((0, y, W, y), fill='#101a2b')
+    d.rectangle((0, 0, W, 3), fill=MINT)
+    im.paste(icon(50), (38, 29))
+    text(d, (100, 32), 'QUOTYMAP', 24, INK, True)
+    pill(d, (935, 36), 'PREVENTIVI, SEMPLICI.', MINT)
+    text(d, (40, 108), 'Preventivi facili.', 44, INK, True)
+    text(d, (40, 163), 'Pronti da condividere.', 44, MINT, True)
+    text(d, (42, 224), 'Cliente, descrizione, prezzo. Senza fatturazione o moduli superflui.', 22, MUTED)
+    rounded(d, (40, 282, 660, 587))
+    text(d, (62, 300), 'Il tuo prossimo preventivo', 22, INK, True)
+    pill(d, (511, 300), 'BOZZA', GOLD)
+    d.line((41, 340, 659, 340), fill=EDGE)
+    text(d, (62, 361), 'CLIENTE', 12, BLUE, True)
+    text(d, (62, 383), 'Cliente demo', 20, INK, True)
+    text(d, (62, 432), 'DESCRIZIONE', 12, MUTED, True)
+    text(d, (444, 432), 'Q.TÀ', 12, MUTED, True)
+    text(d, (535, 432), 'PREZZO', 12, MUTED, True)
+    if t >= 0.12:
+        rounded(d, (55, 458, 643, 494), '#1a3040', None, 6)
+        text(d, (63, 465), 'Proposta grafica', 18)
+        text(d, (450, 465), '2', 18)
+        text(d, (536, 465), '150 €', 18, MINT)
+    if t >= 0.32:
+        text(d, (63, 507), 'Revisione contenuti', 18)
+        text(d, (450, 507), '1', 18)
+        text(d, (536, 507), '100 €', 18, MINT)
+    text(d, (62, 554), 'Le voci già usate? Le ritrovi mentre scrivi.', 15, MUTED)
+    # Flow into a synthetic printable document, with a short export highlight.
+    d.line((662, 432, 730, 432), fill='#36586b', width=2)
+    px = 666 + int(((t * 2) % 1) * 57)
+    d.ellipse((px - 4, 428, px + 4, 436), fill=MINT)
+    d.polygon([(730, 432), (720, 426), (720, 438)], fill=MINT)
+    d.rounded_rectangle((750, 282, 1160, 587), radius=18, fill='#edf3fc')
+    text(d, (776, 305), 'IL TUO STUDIO', 13, '#536581', True)
+    text(d, (776, 337), 'PREVENTIVO', 25, '#14253c', True)
+    text(d, (776, 378), 'Per: Cliente demo', 16, '#536581')
+    d.line((776, 413, 1132, 413), fill='#c9d5e5')
+    if t >= 0.52:
+        text(d, (776, 432), 'Imponibile', 15, '#536581')
+        text(d, (1050, 432), '400 €', 15, '#14253c')
+        text(d, (776, 462), 'IVA 22%', 15, '#536581')
+        text(d, (1060, 462), '88 €', 15, '#14253c')
+        text(d, (776, 502), 'TOTALE', 15, '#14253c', True)
+        text(d, (1024, 497), '488 €', 27, '#14253c', True)
+    if t >= 0.65:
+        rounded(d, (776, 546, 1131, 574), '#145a4e', None, 9)
+        text(d, (841, 550), 'STAMPA / SALVA PDF', 14, '#ffffff', True)
+    d.line((40, 617, 1160, 617), fill=EDGE)
+    text(d, (41, 639), 'E POI? SEGUI IL PROGETTO.', 13, MINT, True)
+    text(d, (347, 638), 'Task e roadmap AI, se ti servono.', 16, MUTED)
+    text(d, (933, 640), 'DATI DIMOSTRATIVI', 12, MUTED)
+    return im
+
+
+for name, draw in [('overview', draw_quote), ('roadmaps', draw_frame)]:
+    frames = [draw(n / 79) for n in range(80)]
+    frames[0].save(DEST / (name + '.gif'), save_all=True, append_images=frames[1:],
+                   duration=[90] * 79 + [1800], loop=0, optimize=True)
+    draw(0.82).save(DEST / (name + '.png'))
 print('Media pubblici sintetici generati, senza dati o immagini personali.')

@@ -54,7 +54,7 @@ def audit(folder, denylist):
         try:
             content = data.decode('utf-8')
         except UnicodeError:
-            if name not in set(ICON_MAP) | set(ICON_MAP.values()) | {'docs/media/overview.gif', 'docs/media/overview.png'}:
+            if name not in set(ICON_MAP) | set(ICON_MAP.values()) | {'docs/media/overview.gif', 'docs/media/overview.png', 'docs/media/roadmaps.gif', 'docs/media/roadmaps.png'}:
                 problems.append(f'{name}: file binario da revisionare')
             continue
         lower = content.lower()

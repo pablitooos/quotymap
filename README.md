@@ -2,17 +2,39 @@
 
 # Quotymap
 
-**Le roadmap dei tuoi agenti AI, in una sola vista.**
+**Preventivi facili e veloci. Solo quello che ti serve.**
 
-Quotymap trasforma le `roadmap.md` mantenute dagli agenti AI di coding in un riepilogo dei tuoi progetti: **cosa è completato, cosa è in corso e qual è il prossimo passo**. Collega i repository Gitea, sincronizza e ritrova task, stati e avanzamento senza aprire ogni repository.
+Scegli il cliente, scrivi le voci, inserisci quantità e prezzi: **il tuo preventivo è pronto da stampare o salvare in PDF**. Quotymap nasce per questo, senza fatturazione, contabilità o moduli superflui che complicano il lavoro.
 
-![Illustrazione animata: la roadmap aggiornata da un agente di coding passa attraverso la sincronizzazione Git e diventa un riepilogo di task e avanzamento in Quotymap](docs/media/overview.gif)
+Ritrova le descrizioni già usate, personalizza l’intestazione con il tuo logo e tieni in ordine i clienti. Quando il preventivo diventa un progetto, puoi seguirne task e scadenze nello stesso spazio. E se lavori con agenti AI di coding, puoi anche raccogliere le loro roadmap in un riepilogo dei progetti.
 
-<p align="center"><strong>Roadmap nel repository → Sincronizzazione Git → Progetti sotto controllo</strong><br><sub>Self-hosted · Interfaccia italiana · PHP + MariaDB · PWA</sub></p>
+![Illustrazione animata: scelta del cliente, compilazione delle voci e preparazione di un preventivo da stampare o salvare in PDF](docs/media/overview.gif)
 
-[Installazione](#installazione-da-zero) · [Come funziona con gli agenti AI](#dalla-roadmap-al-riepilogo) · [Utilizzo](#utilizzo-quotidiano) · [Illustrazione statica](docs/media/overview.png)
+<p align="center"><strong>Cliente → Voci e prezzi → Preventivo PDF</strong><br><sub>Semplice da usare · Nessuna fatturazione · Sul tuo server</sub></p>
+
+[Installazione](#installazione-da-zero) · [Utilizzo](#utilizzo-quotidiano) · [Roadmap degli agenti AI](#dalla-roadmap-al-riepilogo) · [Illustrazione statica](docs/media/overview.png)
+
+## Dal cliente al preventivo, in pochi passaggi
+
+1. **Scegli il cliente.** Crea il contatto una volta e ritrovalo nei preventivi successivi.
+2. **Aggiungi il lavoro da proporre.** Inserisci descrizioni, quantità e prezzi; riutilizza le voci già salvate. Quotymap calcola i totali.
+3. **Salva e condividi.** Apri la stampa con la tua intestazione e scegli **Salva come PDF** dal browser.
+
+## Quello che serve per lavorare
+
+Clienti, preventivi e progetti personali nello stesso spazio, con un solo amministratore e i dati sul tuo server.
+
+| Clienti | Preventivi | Progetti | Task e roadmap |
+| --- | --- | --- | --- |
+| Contatti, aziende e note | Righe, quantità, imposte e stampa PDF | Lavori personali o collegati a un cliente | Stati, scadenze e importazione da Gitea |
+
+Dashboard con riepiloghi navigabili, ricerca e filtri, descrizioni riutilizzabili, logo aziendale, layout mobile, illustrazioni statiche e transizioni brevi. La versione attuale evita animazioni decorative continue e rispetta la preferenza di movimento ridotto. La PWA offre installazione nei browser compatibili e una pagina di ripiego offline; i dati aziendali richiedono la connessione. Non gestisce fatture, pagamenti o registrazioni pubbliche.
 
 ## Dalla roadmap al riepilogo
+
+Per chi sviluppa con agenti AI, c’è anche un collegamento facoltativo alle roadmap. Non serve configurarlo per creare preventivi.
+
+![Illustrazione del collegamento facoltativo: roadmap degli agenti AI, sync Git e riepilogo dei task](docs/media/roadmaps.gif)
 
 1. **L’agente aggiorna la roadmap.** Nel tuo flusso di coding, chiedi all’agente di mantenere task brevi, ID stabili e stati nel blocco Markdown previsto. Da Progetti puoi copiare il prompt già pronto per preparare la roadmap.
 2. **Tu sincronizzi i repository.** Dopo commit e push su Gitea, premi **Sincronizza Git** sul progetto oppure **Sincronizza tutti i Git** per aggiornare tutti i collegamenti attivi. Il cron è facoltativo.
@@ -20,17 +42,7 @@ Quotymap trasforma le `roadmap.md` mantenute dagli agenti AI di coding in un rie
 
 **L’agente scrive la roadmap; Quotymap ti aiuta a seguirla.** L’importazione è deterministica e non richiede API AI o abbonamenti a modelli. Legge il blocco strutturato della roadmap, senza interpretare liberamente l’intero documento. Funziona con gli agenti che mantengono il [formato supportato](docs/GITEA-SYNC.md#formato-roadmap); il nome e il percorso del file sono configurabili. Il riepilogo si aggiorna alla sincronizzazione, senza monitoraggio continuo obbligatorio.
 
-L’animazione è un’illustrazione del flusso con dati inventati; è disponibile anche la [versione statica](docs/media/overview.png).
-
-## Anche il lavoro quotidiano, nello stesso spazio
-
-Oltre alle roadmap, Quotymap raccoglie clienti, preventivi e progetti personali. Un solo amministratore, sul tuo server.
-
-| Clienti | Preventivi | Progetti | Task e roadmap |
-| --- | --- | --- | --- |
-| Contatti, aziende e note | Righe, quantità, imposte e stampa PDF | Lavori personali o collegati a un cliente | Stati, scadenze e importazione da Gitea |
-
-Dashboard con riepiloghi navigabili, ricerca e filtri, descrizioni riutilizzabili, logo aziendale, layout mobile, illustrazioni statiche e transizioni brevi. La versione attuale evita animazioni decorative continue e rispetta la preferenza di movimento ridotto. La PWA offre installazione nei browser compatibili e una pagina di ripiego offline; i dati aziendali richiedono la connessione. Non gestisce fatture, pagamenti o registrazioni pubbliche.
+Le illustrazioni usano dati inventati. Versioni statiche: [preventivi](docs/media/overview.png) e [roadmap](docs/media/roadmaps.png).
 
 ## Requisiti
 
