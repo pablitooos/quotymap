@@ -108,3 +108,6 @@ Il codice applicativo è in **PHP 8.1+**, con database **MariaDB**, CSS e JavaSc
 La distribuzione pubblica contiene l’app e gli strumenti PHP utili alla manutenzione. I test Python e le automazioni dell’ambiente privato non fanno parte di questa distribuzione; Python non è richiesto per sviluppare il gestionale.
 
 [Architettura](docs/ARCHITECTURE.md) · [Contribuire](CONTRIBUTING.md) · [Stampa](docs/PRINTING.md)
+
+
+Scadenze: centro notifiche in app/PWA aperta e riepilogo email giornaliero con SMTP configurabile dalle impostazioni. Anticipo 0–30 giorni; invio ad app chiusa tramite cron facoltativo. Configurazione e limiti in [docs/DEPLOY.md](docs/DEPLOY.md#avvisi-scadenze-smtp-e-pwa).

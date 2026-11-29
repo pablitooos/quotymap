@@ -24,3 +24,21 @@
 <div class="logo-preview"><h2>Logo attuale</h2><img class="business-logo" data-logo-image src="<?=e(url('logo',['v'=>$logo]))?>" alt="Logo aziendale"><?php start_form('remove_logo'); ?><button class="button danger" type="submit">Rimuovi logo</button></form></div>
 <?php endif; ?>
 </section>
+<section class="card"><h2>Notifiche e scadenze</h2>
+<p class="muted">Avvisi per preventivi in bozza o inviati, progetti attivi e task aperti. L’anticipo include oggi; gli elementi scaduti o conclusi sono esclusi. Le email sono destinate all’amministratore.</p>
+<?php $nc=notification_config(); ?>
+<form method="post" action="<?=e(url())?>"><?=csrf_field()?>
+<input type="hidden" name="action" value="save_notification_settings">
+<div class="form-grid">
+<label class="field"><span>Anticipo in giorni</span><input type="number" name="notify_days" min="0" max="30" step="1" value="<?=e($nc['days'])?>" required></label>
+<label class="field"><span>Avvisi in app e PWA aperta</span><input type="checkbox" name="notify_in_app" value="1" <?=$nc['in_app']?'checked':''?>></label>
+<label class="field"><span>Riepilogo email giornaliero</span><input type="checkbox" name="notify_email" value="1" <?=$nc['email_enabled']?'checked':''?>></label>
+<?php field('notify_recipient','Email destinatario',$nc['recipient'],'email');field('smtp_host','Host SMTP',$nc['host']); ?>
+<label class="field"><span>Porta SMTP</span><input type="number" name="smtp_port" min="1" max="65535" step="1" value="<?=e($nc['port'])?>" required></label>
+<?php select_field('smtp_security','Connessione protetta',['starttls'=>'STARTTLS (solitamente porta 587)','tls'=>'TLS diretto (solitamente porta 465)'],$nc['security']);field('smtp_sender','Email mittente',$nc['sender'],'email');field('smtp_username','Utente SMTP',$nc['username']); ?>
+<label class="field"><span>Password SMTP</span><input type="password" name="smtp_password" value="" autocomplete="new-password" maxlength="1000"><small><?=$nc['password']!==''?'Password salvata. Lascia vuoto per conservarla.':'Nessuna password salvata.'?></small></label>
+<label class="field"><span>Cancella password SMTP salvata</span><input type="checkbox" name="smtp_clear_password" value="1"></label>
+</div><button class="button">Salva notifiche</button></form>
+<?php start_form('test_notification_email'); ?><p class="muted">La prova usa i valori già salvati e invia subito una email, anche con riepilogo disabilitato.</p><button class="button secondary">Invia email di prova</button></form>
+<p class="muted">Per ricevere email anche ad app chiusa, configura sul server l’esecuzione giornaliera di <code>php scripts/send-notifications.php</code> (vedi docs/DEPLOY.md). In app il conteggio si aggiorna ogni minuto mentre la finestra è visibile e connessa. Non sono previste notifiche push di sistema ad app chiusa.</p>
+</section>

@@ -904,3 +904,9 @@ html[data-motion=reduced] .stat-link:hover .stat-icon{transform:none}
 
 /* Keep the small neutral task badges readable against their pale background. */
 .badge.draft,.badge.todo{color:#625d53}
+
+@media screen {
+  .topbar { flex-wrap: wrap; gap: .5rem; }
+  .notification-link { white-space: nowrap; }
+  .field input[type="checkbox"] { width: 1.25rem; min-height: 1.25rem; height: 1.25rem; accent-color: var(--accent); }
+}

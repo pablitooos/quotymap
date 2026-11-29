@@ -13,7 +13,7 @@ function exists_id(string $table,int $id): void { if (!$id||!execute_sql("SELECT
 $target='dashboard';
 try {
 $action=input('action',40);
-$target=match($action){'setup_admin','login'=>'login','save_client','delete_client'=>'clients','save_quote','delete_quote'=>'quotes','save_project','delete_project','save_task','toggle_task','update_task_status','delete_task','delete_missing_task','save_repository','disconnect_repository','sync_repository'=>'projects','save_settings','change_password','upload_logo','remove_logo'=>'settings','save_description','delete_description'=>'quote-items',default=>'dashboard'};
+$target=match($action){'setup_admin','login'=>'login','save_client','delete_client'=>'clients','save_quote','delete_quote'=>'quotes','save_project','delete_project','save_task','toggle_task','update_task_status','delete_task','delete_missing_task','save_repository','disconnect_repository','sync_repository'=>'projects','save_notification_settings','test_notification_email','save_settings','change_password','upload_logo','remove_logo'=>'settings','save_description','delete_description'=>'quote-items','read_notification'=>'notifications',default=>'dashboard'};
     if (!isset($_SESSION['csrf'])||!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf'])) throw new InvalidArgumentException('Sessione scaduta. Ricarica la pagina e riprova.');
     if ($action==='setup_admin') {
         if (db()->query('SELECT COUNT(*) FROM users')->fetchColumn()) throw new InvalidArgumentException('Amministratore già configurato.');
@@ -100,6 +100,15 @@ $target=match($action){'setup_admin','login'=>'login','save_client','delete_clie
             flash('Task assente eliminato.');
             header('Location: '.url('projects').'#project-'.$project); exit;
         case 'delete_task': roadmap_manual_task_action(id_input(),static fn($id)=>affected(execute_sql('DELETE FROM tasks WHERE id=?',[$id]))); break;
+        case 'save_notification_settings':
+            if (!is_string($_POST['smtp_password']??'')) throw new InvalidArgumentException('Password SMTP non valida.');
+            notification_save(['days'=>input('notify_days',2),'port'=>input('smtp_port',5),'host'=>input('smtp_host',253),'security'=>input('smtp_security',10),'username'=>input('smtp_username',320),'password'=>$_POST['smtp_password']??'','sender'=>input('smtp_sender',254),'recipient'=>input('notify_recipient',254),'in_app'=>isset($_POST['notify_in_app']),'email_enabled'=>isset($_POST['notify_email']),'clear_password'=>isset($_POST['smtp_clear_password'])]); break;
+        case 'test_notification_email':
+            $smtp=notification_config();
+            if ($smtp['host']==='' || $smtp['sender']==='' || $smtp['recipient']==='') throw new InvalidArgumentException('Salva prima la configurazione SMTP completa.');
+            notification_smtp($smtp,"Email di prova da Preventivi. La connessione SMTP funziona.");
+            flash('Email di prova accettata dal server SMTP.'); redirect('settings');
+        case 'read_notification': notification_mark_read(required('notification_key',64)); break;
         case 'save_settings':
             db()->beginTransaction(); foreach (['business_name','business_email','business_phone','business_address','business_vat','quote_footer'] as $key) execute_sql('INSERT INTO settings (setting_key,setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)',[$key,input($key)]); db()->commit(); break;
         case 'change_password':

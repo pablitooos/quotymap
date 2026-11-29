@@ -751,3 +751,27 @@ if ('serviceWorker' in navigator) {
     }
   });
 })();
+
+// Only poll while visible; session failures stop polling and never cache deadline data.
+(() => {
+  const link = document.querySelector('[data-notification-count]');
+  if (!link) return;
+  let busy = false, stopped = false;
+  const refresh = async () => {
+    if (busy || stopped || document.hidden || !navigator.onLine) return;
+    busy = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch(link.dataset.notificationEndpoint, {cache: 'no-store', signal: controller.signal, headers: {'Accept': 'application/json'}});
+      if (response.status === 401) { stopped = true; link.textContent = 'Notifiche · accedi'; return; }
+      if (!response.ok) return;
+      const data = await response.json();
+      if (Number.isInteger(data.count) && data.count >= 0) link.textContent = `Notifiche (${data.count})`;
+    } catch { /* Keep the last server-rendered count until the next successful refresh. */ }
+    finally { clearTimeout(timeout); busy = false; }
+  };
+  setInterval(refresh, 60000);
+  document.addEventListener('visibilitychange', refresh);
+  window.addEventListener('online', refresh);
+})();

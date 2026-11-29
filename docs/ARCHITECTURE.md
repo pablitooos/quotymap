@@ -13,3 +13,12 @@ La sincronizzazione Gitea legge roadmap strutturate dal server e aggiorna task e
 La PWA memorizza soltanto asset pubblici e offre una pagina offline. I dati aziendali richiedono la rete. Cache e percorsi devono restare circoscritti alla singola installazione.
 
 Per contribuire e verificare le modifiche consulta [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+
+## Notifiche scadenze
+
+`app/notifications.php` seleziona scadenze correnti di preventivi aperti, progetti attivi e relativi task non completati, escludendo import Git assenti. Intervallo inclusivo Europe/Rome, anticipo configurabile 0–30 giorni. Configurazione SMTP e stato sotto chiavi `notify:` della tabella settings, escluse dal helper generico `setting()`. Nessuna migrazione. Password solo lato server; TLS con certificato verificato e AUTH LOGIN, senza dipendenze aggiuntive.
+
+La route autenticata `notifications` offre elenco e POST/CSRF per lettura; la chiave identifica tipo, ID e data. La route JSON autenticata `notification-count` restituisce soltanto il numero non letto con no-store. `assets/app.js` aggiorna il contatore con finestra visibile ogni minuto e al ritorno in app, senza memorizzare dati aziendali nel browser. App e PWA condividono questa funzione; nessun push a finestra chiusa.
+
+`scripts/send-notifications.php` è CLI e supporta `--dry-run`; cron facoltativo da configurare esplicitamente. Riepilogo giornaliero amministratore separato dalla lettura in app; lock MariaDB per installazione e data dopo accettazione SMTP limitano duplicati. SMTP non garantisce esattamente una consegna in caso di esito remoto incerto o arresto prima del salvataggio. Errori sanitizzati, nessun corpo/risposta remota nelle eccezioni. Procedura in docs/DEPLOY.md.
