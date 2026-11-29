@@ -157,6 +157,30 @@ function roadmap_delete_missing_task(int $projectId, int $taskId): void {
     });
 }
 
+/** Remove only imports still absent from this project, under the sync lock. */
+function roadmap_delete_missing_tasks(int $projectId): int {
+    roadmap_require_schema();
+    return roadmap_with_lock($projectId, function () use ($projectId): int {
+        $pdo = db();
+        $pdo->beginTransaction();
+        try {
+            $query = $pdo->prepare('SELECT id FROM projects WHERE id=? FOR UPDATE');
+            $query->execute([$projectId]);
+            if (!$query->fetchColumn()) throw new InvalidArgumentException('Progetto non trovato.');
+            // Recheck absence at deletion time; reactivated and manual tasks survive.
+            // Existing FK cascade removes only the corresponding roadmap links.
+            $query = $pdo->prepare('DELETE t FROM tasks t JOIN roadmap_task_links l ON l.task_id=t.id AND l.project_id=t.project_id WHERE t.project_id=? AND l.is_missing=1');
+            $query->execute([$projectId]);
+            $deleted = $query->rowCount();
+            $pdo->commit();
+            return $deleted;
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
+    });
+}
+
 /** Parse only the explicit machine-readable section, with no inference from prose. */
 function roadmap_parse(string $markdown): array {
     if (strlen($markdown) > 1048576) throw new RoadmapSyncException('Roadmap oltre il limite di 1 MiB.');

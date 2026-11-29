@@ -121,6 +121,7 @@
       try { localStorage.setItem(key, select.value); } catch { /* PHP session keeps the choice for this session. */ }
       form.requestSubmit();
     });
+    form.querySelector('[name="task_due"]')?.addEventListener('change', () => form.requestSubmit());
     const submitButton = form.querySelector('button[type="submit"]');
     if (submitButton) submitButton.hidden = true;
   } catch { /* Storage may be disabled; the existing form and PHP session still work. */ }
@@ -162,6 +163,17 @@
       filter();input.focus();
     });
     filter();
+    // A direct project link (also after saving a task) must remain visible.
+    function revealLinkedProject() {
+      if (toolbar.dataset.listTarget !== 'projects-list' || !/^#project-\d+$/.test(location.hash)) return;
+      const linked = document.getElementById(location.hash.slice(1));
+      if (!items.includes(linked) || !linked.hidden) return;
+      toolbar.reset();
+      linked.open = true;
+      linked.scrollIntoView({ block: 'start' });
+    }
+    revealLinkedProject();
+    window.addEventListener('hashchange', revealLinkedProject);
   });
 })();
 
@@ -764,10 +776,21 @@ if ('serviceWorker' in navigator) {
     const timeout = setTimeout(() => controller.abort(), 10000);
     try {
       const response = await fetch(link.dataset.notificationEndpoint, {cache: 'no-store', signal: controller.signal, headers: {'Accept': 'application/json'}});
-      if (response.status === 401) { stopped = true; link.textContent = 'Notifiche · accedi'; return; }
+      if (response.status === 401) {
+        stopped = true;
+        link.setAttribute('aria-label', 'Notifiche · accedi');
+        link.title = 'Notifiche · accedi';
+        const badge = link.querySelector('[data-notification-badge]');
+        if (badge) badge.hidden = true;
+        return;
+      }
       if (!response.ok) return;
       const data = await response.json();
-      if (Number.isInteger(data.count) && data.count >= 0) link.textContent = `Notifiche (${data.count})`;
+      if (Number.isInteger(data.count) && data.count >= 0) {
+        link.setAttribute('aria-label', `Notifiche (${data.count})`);
+        const badge = link.querySelector('[data-notification-badge]');
+        if (badge) { badge.textContent = String(data.count); badge.hidden = data.count === 0; }
+      }
     } catch { /* Keep the last server-rendered count until the next successful refresh. */ }
     finally { clearTimeout(timeout); busy = false; }
   };

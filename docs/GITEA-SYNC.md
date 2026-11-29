@@ -145,3 +145,7 @@ Prima dell’uso reale verificare almeno: lettura attraverso il proprio Tunnel, 
 ## Aggiornamento pulsante prompt roadmap
 
 Trasferire con il proprio flusso di deploy `app/views/projects.php`, `app/views/roadmap-prompt.php`, `app/roadmap-prompt.txt`, `assets/app.js` e `assets/app.css`. Nessuna migrazione o modifica delle credenziali. `docs` e `scripts` possono restare esclusi dall’SFTP: il testo è incluso nella risorsa runtime e nel pacchetto di rilascio. Nessun upload viene eseguito durante la generazione del prompt.
+
+### Eliminazione collettiva
+
+Quando un progetto ha più task assenti, il pannello **task assenti dalla roadmap** offre **Elimina tutti i task assenti**, con conteggio e conferma. Rimuove soltanto i task ancora assenti di quel progetto al momento dell’operazione: conserva quelli manuali, presenti nella roadmap, riattivati da un sync e appartenenti ad altri progetti. Usa lo stesso blocco della sincronizzazione e restituisce il numero effettivamente eliminato. L’operazione è definitiva; un ID che ricompare nella roadmap potrà essere importato nuovamente.

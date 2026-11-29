@@ -13,7 +13,7 @@ function exists_id(string $table,int $id): void { if (!$id||!execute_sql("SELECT
 $target='dashboard';
 try {
 $action=input('action',40);
-$target=match($action){'setup_admin','login'=>'login','save_client','delete_client'=>'clients','save_quote','delete_quote'=>'quotes','save_project','delete_project','save_task','toggle_task','update_task_status','delete_task','delete_missing_task','save_repository','disconnect_repository','sync_repository'=>'projects','save_notification_settings','test_notification_email','save_settings','change_password','upload_logo','remove_logo'=>'settings','save_description','delete_description'=>'quote-items','read_notification'=>'notifications',default=>'dashboard'};
+$target=match($action){'setup_admin','login'=>'login','save_client','delete_client'=>'clients','save_quote','delete_quote'=>'quotes','save_project','delete_project','save_task','toggle_task','update_task_status','delete_task','delete_missing_task','delete_missing_tasks','save_repository','disconnect_repository','sync_repository'=>'projects','save_notification_settings','test_notification_email','save_settings','change_password','upload_logo','remove_logo'=>'settings','save_description','delete_description'=>'quote-items','read_notification'=>'notifications',default=>'dashboard'};
     if (!isset($_SESSION['csrf'])||!is_string($_POST['csrf']??null)||!hash_equals($_SESSION['csrf'],$_POST['csrf'])) throw new InvalidArgumentException('Sessione scaduta. Ricarica la pagina e riprova.');
     if ($action==='setup_admin') {
         if (db()->query('SELECT COUNT(*) FROM users')->fetchColumn()) throw new InvalidArgumentException('Amministratore già configurato.');
@@ -91,9 +91,20 @@ $target=match($action){'setup_admin','login'=>'login','save_client','delete_clie
             flash('Sincronizzazione Git completata: '.$counts['created'].' nuovi, '.$counts['updated'].' aggiornati, '.$counts['missing'].' assenti, '.$counts['unchanged'].' invariati.');
             header('Location: '.url('projects').'#project-'.$id); exit;
         case 'save_task':
-            $project=id_input('project_id'); require_project_schema(); exists_id('projects',$project); $status=isset($_POST['status'])?choice('status',['todo','in_progress','completed']):'todo'; execute_sql('INSERT INTO tasks (project_id,title,is_done,status,due_date) VALUES (?,?,?,?,?)',[$project,required('title',500),(int)($status==='completed'),$status,date_input('due_date')]); break;
+            $project=id_input('project_id'); require_project_schema(); exists_id('projects',$project);
+            $status=isset($_POST['status'])?choice('status',['todo','in_progress','completed']):'todo';
+            $due=date_input('due_date');
+            execute_sql('INSERT INTO tasks (project_id,title,is_done,status,due_date) VALUES (?,?,?,?,?)',[$project,required('title',500),(int)($status==='completed'),$status,$due]);
+            $taskId=(int)db()->lastInsertId();
+            flash('Operazione completata. Task aggiunto. Scadenza task: '.($due?date('d/m/Y',strtotime($due)):'non impostata').'.');
+            header('Location: '.url('projects',['added_task'=>$taskId]).'#project-'.$project); exit;
         case 'toggle_task': require_project_schema(); roadmap_manual_task_action(id_input(),static fn($id)=>affected(execute_sql("UPDATE tasks SET status=IF(is_done=1,'todo','completed'),is_done=1-is_done WHERE id=?",[$id]))); break;
         case 'update_task_status': require_project_schema(); $status=choice('status',['todo','in_progress','completed']); roadmap_manual_task_action(id_input(),static fn($id)=>execute_sql('UPDATE tasks SET status=?,is_done=? WHERE id=?',[$status,(int)($status==='completed'),$id])); break;
+        case 'delete_missing_tasks':
+            $project=id_input('project_id');
+            $deleted=roadmap_delete_missing_tasks($project);
+            flash($deleted>0?'Eliminati '.$deleted.' task assenti dalla roadmap.':'Nessun task assente da eliminare.');
+            header('Location: '.url('projects').'#project-'.$project); exit;
         case 'delete_missing_task':
             $project=id_input('project_id');
             roadmap_delete_missing_task($project,id_input());

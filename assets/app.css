@@ -317,8 +317,8 @@ body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
   .project-card .task-status-control .field{min-width:100px}
   .task-status-control .field>span{font-size:.74rem}
   .project-card .task-status-control .button{font-size:.76rem;padding:10px 12px}
-  .task-delete .button,.project-manage .button{background:transparent;border-color:transparent;padding:5px 0;min-height:36px;font-size:.76rem;font-weight:500;color:#a33e32;box-shadow:none}
-  .task-delete .button:hover,.project-manage .button:hover{background:#fff0ed;border-color:transparent;text-decoration:underline}
+  .task-delete .button,.project-manage .button{background:#fce9e7;border-color:#e4aaa4;padding:8px 12px;min-height:44px;font-size:.825rem;font-weight:650;color:#92382e;box-shadow:none}
+  .task-delete .button:hover,.project-manage .button:hover{background:#f6d4cf;border-color:#ce837a;text-decoration:none}
   .task-create{margin:0 0 16px;padding:12px 14px;border-color:#c3d8cf;border-radius:9px;background:#f8fbf9}
   .task-create>summary{font-size:.8rem;list-style:none;min-height:20px}
   .task-create>summary::-webkit-details-marker{display:none}
@@ -456,7 +456,6 @@ body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
   .actions{gap:6px 10px}
   .page-header>.button{flex-shrink:0}
   .page-header .actions{justify-content:flex-end}
-  td .actions>.button,.description-entry .actions>.button{border-color:transparent;background:transparent}
   td .actions>a{padding:6px 10px;border-radius:8px}
   td .actions>a:hover{background:#edf6f2;text-decoration:none}
   .description-entry{padding:14px 0;gap:16px}
@@ -486,6 +485,9 @@ body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
   .project-summary progress{height:5px;margin:6px 0 0}
   .project-summary .project-progress-caption{display:none}
   .project-summary .project-deadline{margin:0;font-size:.7rem;gap:5px;min-width:0}
+  .project-deadlines{min-width:0;display:grid;gap:6px;overflow-wrap:anywhere}
+  .project-task-deadline{color:var(--muted);font-size:.7rem}
+  .project-task-deadline.is-overdue{color:#a34430}
   .project-toggle{display:inline-flex;align-items:center;justify-self:end;gap:5px;color:var(--teal);font-size:.72rem;font-weight:600;white-space:nowrap}
   .project-toggle-close,.project-card[open]>.project-summary .project-toggle-open{display:none}
   .project-card[open]>.project-summary .project-toggle-close{display:inline}
@@ -910,3 +912,86 @@ html[data-motion=reduced] .stat-link:hover .stat-icon{transform:none}
   .notification-link { white-space: nowrap; }
   .field input[type="checkbox"] { width: 1.25rem; min-height: 1.25rem; height: 1.25rem; accent-color: var(--accent); }
 }
+
+/* Operational clarity: shared actions, legible cards and task urgency. */
+@media screen {
+  :root{font-size:16px;--muted:#526777}
+  .button,button[type=submit]{min-height:44px;font-size:.875rem;transition:background-color .15s,border-color .15s}
+  .button.secondary{background:#e7f1f5;border-color:#b8cdd8;color:#244e66}
+  .button.secondary:hover{background:#d6e8f0;border-color:#8fb1c3;color:#163d54}
+  .button.danger{background:#fce9e7;border-color:#e4aaa4;color:#92382e}
+  .button.danger:hover{background:#f6d4cf;border-color:#ce837a;color:#762a23}
+  :is(a,button,summary):focus-visible{outline:3px solid #157c70;outline-offset:4px}
+  .card:not(.print-sheet){border-color:#cedce1}
+  .card>h2,.card>.section-heading{margin-bottom:20px}
+  .card>form>.actions{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+  .field>span,.list-count,.task-row>span.muted{font-size:.875rem}
+  .badge{font-size:.8rem}
+  .task-row{overflow-wrap:anywhere}
+  .task-row>div{min-width:0}
+  .task-row small,.description-entry{line-height:1.6}
+  .project-list .project-card[data-task-urgency=overdue]{border:1px solid #d9a69f;border-left:5px solid #b54134}
+  .project-list .project-card[data-task-urgency=soon]{border:1px solid #d9bf83;border-left:5px solid #ae730d}
+  .project-deadlines{grid-column:1/-1;gap:10px}
+  .project-summary .project-toggle{grid-column:1/-1;min-height:28px;font-size:.8rem}
+  .project-urgency{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border:1px solid;border-radius:9px;font-size:.875rem;line-height:1.5}
+  .project-urgency .ui-icon{width:18px;height:18px;margin-top:2px}
+  .project-urgency.is-overdue{background:#fcebe8;border-color:#ecc4bd;color:#92382e}
+  .project-urgency.is-soon{background:#fff4d9;border-color:#e6cc92;color:#79500b}
+  .project-summary .project-task-deadline{font-size:.875rem;line-height:1.6;color:#395566}
+  .project-task-deadline time{font-weight:750}
+  .project-summary .project-task-deadline.is-overdue{color:#92382e}
+  .project-summary .project-task-deadline.is-soon{color:#79500b}
+  .project-summary .project-deadline,.project-list.is-compact .project-summary .project-deadline{font-size:.8rem}
+  .projects-controls{grid-template-columns:minmax(0,1fr)}
+  .projects-controls .project-sort{display:flex;flex-wrap:wrap;align-items:end;justify-content:flex-start;gap:12px;width:100%}
+  .projects-controls .project-sort .field{flex:1 1 240px;min-width:0;gap:6px}
+  .projects-controls .project-sort select{width:100%;font-size:.875rem;min-height:46px}
+  .project-filter-help{font-size:.8rem;color:var(--muted);line-height:1.6;margin:14px 0 0;max-width:90ch}
+  .projects-controls .project-density-toggle{font-size:.8rem}
+  .record-list.card{padding:0;background:transparent;box-shadow:none;border:0;overflow:visible}
+  .record-list>table{border-collapse:separate;border-spacing:0 12px;table-layout:fixed;font-size:.9rem}
+  .record-list>table th{background:transparent;border:0;padding:4px 16px;color:#526777;font-size:.75rem}
+  .record-list>table td{background:#fff;border-top:1px solid #cedce1;border-bottom:1px solid #cedce1;padding:18px 16px;overflow-wrap:anywhere}
+  .record-list>table td:first-child{border-left:1px solid #cedce1;border-radius:12px 0 0 12px}
+  .record-list>table td:last-child{border-right:1px solid #cedce1;border-radius:0 12px 12px 0}
+  .record-list>table th:last-child{width:240px}
+  .record-list>table tr:hover td{background:#f8fbfc}
+  .record-list td strong{font-size:1rem;color:#203f53}
+  .record-list td small{margin-top:5px;color:#526777;font-size:.825rem}
+  .record-list td .actions{gap:8px}
+  .record-list td .button{min-height:44px;font-size:.825rem;padding:8px 12px}
+  .record-amount{font-weight:750;font-variant-numeric:tabular-nums}
+}
+@media screen and (min-width:701px) and (max-width:1100px){
+  .record-list>table{table-layout:auto}
+  .record-list>table th:last-child{width:auto}
+  .record-list>table :is(td,th){padding-left:10px;padding-right:10px}
+  .record-list td .actions{flex-direction:column;align-items:stretch}
+  .record-list td .actions .button{width:100%}
+}
+@media screen and (max-width:700px){
+  .record-list>table{display:block;margin:0}
+  .record-list>table tbody{display:grid;gap:14px}
+  .record-list.card.table-wrap table:not(#quote-items) tr{padding:18px;background:white;border:1px solid #cedce1;border-radius:14px;box-shadow:var(--surface-shadow)}
+  .record-list>table td,.record-list>table td:first-child,.record-list>table td:last-child{padding:4px 0;border:0;border-radius:0;background:transparent}
+  .record-list>table tr:hover td{background:transparent}
+  .record-list>table td:last-child{margin-top:12px;padding-top:14px;border-top:1px solid var(--line)}
+  .record-list.card.table-wrap table td:last-child .actions{gap:10px}
+  .record-list td .actions>a,.record-list td .actions>form{flex:1 1 auto}
+  .record-list td .actions form>.button{width:100%}
+  .projects-controls .project-sort .field{flex-basis:100%}
+  .project-summary .project-task-deadline{font-size:.875rem}
+  .project-urgency{padding:9px 10px}
+  .project-list.is-compact .project-summary{padding:14px}
+}
+@media (prefers-reduced-motion:reduce){.button,button[type=submit]{transition:none}}
+
+@media screen {
+  .topbar .notification-link{position:relative;flex-shrink:0;width:44px;height:44px;padding:10px;border-radius:12px}
+  .notification-link .ui-icon{width:23px;height:23px}
+  .notification-badge{position:absolute;top:-6px;right:-7px;min-width:20px;min-height:20px;padding:1px 5px;border:2px solid var(--paper);border-radius:20px;background:#b53e32;color:white;font-size:.7rem;font-weight:750;line-height:1.4;text-align:center}
+  .notification-badge[hidden]{display:none}
+}
+
+@media screen{.missing-tasks-bulk{margin:16px 0}.missing-tasks-bulk .button{white-space:normal;text-align:center;max-width:100%}}
